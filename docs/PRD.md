@@ -15,7 +15,7 @@ Abgerechnet ersetzt Zettel und Excel bei der Schichtabrechnung von Volksfest-Kel
 | Priority | Feature | Status |
 |----------|---------|--------|
 | P0 (MVP) | PROJ-1 Supabase-Grundsetup | Roadmap |
-| P0 (MVP) | PROJ-2 Abrechnungslogik (Rechenmodul) | Roadmap |
+| P0 (MVP) | PROJ-2 Abrechnungslogik (Rechenmodul) | Planned |
 | P0 (MVP) | PROJ-3 Konto & Anmeldung | Roadmap |
 | P0 (MVP) | PROJ-4 Fest anlegen | Roadmap |
 | P0 (MVP) | PROJ-5 Team verwalten | Roadmap |
