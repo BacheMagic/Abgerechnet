@@ -15,17 +15,25 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 | Eingabe | Beschreibung |
 |---|---|
 | Bargeld | Bargeld am Ende, nach Abzug des Wechselgelds |
-| Zeitpunkt des Bargelds | „vor der Zahlung an den Wirt“ oder „nach der Zahlung an den Wirt“ |
-| Gutscheine | Summe der eingenommenen Bier- bzw. Verzehrgutscheine in €; sie zählen wie Bargeld |
-| An den Wirt gezahlt | Gesamtbetrag, der dem Wirt gezahlt wurde (Stock aufgefüllt, Marken, Speisen von der Kasse) |
+| EC-Belege | Summe der Kartenzahlungen der Gäste; zählen wie Bargeld |
+| Gutscheine | Liste von Gutscheinposten; jeder Posten ist entweder **Anzahl × Stückwert** (z. B. 10 Biergutscheine à 14,38 €) oder ein **freier Betrag** (z. B. Wertgutscheine, Sonstiges). Alle zählen wie Bargeld |
+| Art der Kosten beim Wirt | **a) eigener Schlüssel** (Guthaben selbst eingezahlt) oder **b) direkte Zahlung** (vom Wirt ausgelegter Schlüssel, Marken, Speisen von der Kasse) |
+| Schlüssel (nur bei a) | Pro Schlüssel: Startguthaben (alles, was in der Schicht eingezahlt wurde) und Restguthaben am Ende |
+| An den Wirt gezahlt (nur bei b) | Gesamtbetrag, der dem Wirt gezahlt wurde |
+| Zeitpunkt des Bargelds (nur bei b) | „vor der Zahlung an den Wirt“ oder „nach der Zahlung an den Wirt“ |
 | Beteiligungssatz | Umsatzbeteiligung des Fests in %, zum Beispiel 9 % (gilt für Getränke und Speisen gleich) |
 | Aufteilungsart | „gleichmäßig“ oder „nach Stunden“ (Standard aus dem Fest, pro Schicht änderbar) |
 | Personen | Pro Person: Name bzw. Kennung und gearbeitete Stunden in halben Stunden |
 
 ### Rechenweg
+0. **Einnahmen** = Bargeld + EC-Belege + Summe aller Gutscheinposten
+   **Kosten beim Wirt**
+   - a) eigener Schlüssel: an den Wirt gezahlt = Summe (Startguthaben − Restguthaben) über alle Schlüssel
+   - b) direkte Zahlung: an den Wirt gezahlt = eingegebener Betrag
 1. **Gewinn**
-   - Bargeld *vor* der Zahlung an den Wirt: Gewinn = Bargeld + Gutscheine − an den Wirt gezahlt
-   - Bargeld *nach* der Zahlung an den Wirt: Gewinn = Bargeld + Gutscheine
+   - a) eigener Schlüssel: Gewinn = Einnahmen − an den Wirt gezahlt (das Restguthaben gehört dem Team)
+   - b) Bargeld *vor* der Zahlung an den Wirt: Gewinn = Einnahmen − an den Wirt gezahlt
+   - b) Bargeld *nach* der Zahlung an den Wirt: Gewinn = Einnahmen
 2. **Verkaufswert** = an den Wirt gezahlt ÷ (100 % − Beteiligungssatz)
 3. **Beteiligung** = Verkaufswert − an den Wirt gezahlt, auf den Cent kaufmännisch gerundet
 4. **Trinkgeld** = Gewinn − Beteiligung
@@ -37,7 +45,9 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 8. **Stundenlohn pro Person** = Anteil ÷ Stunden, auf den Cent gerundet. Er dient nur zur Anzeige.
 
 ## User Stories
-- Als **Team-Verantwortlicher** möchte ich nach der Schicht nur Bargeld, Gutscheine, die Zahlung an den Wirt und die Stunden eingeben, damit ich nichts mehr von Hand rechnen muss.
+- Als **Team-Verantwortlicher** möchte ich nach der Schicht nur Bargeld, EC-Belege, Gutscheine, die Zahlung an den Wirt bzw. die Schlüsselguthaben und die Stunden eingeben, damit ich nichts mehr von Hand rechnen muss.
+- Als **Kellner mit eigenem Schlüssel** möchte ich nur Start- und Restguthaben eintragen, damit die App die Kosten beim Wirt selbst ausrechnet.
+- Als **Team-Verantwortlicher** möchte ich Gutscheine nach Anzahl pro Art eingeben (z. B. 10 Biergutscheine), damit ich nicht selbst multiplizieren muss.
 - Als **Kellner** möchte ich sicher sein, dass mein Anteil auf den Cent stimmt und die Summe immer aufgeht, damit es im Team keinen Streit ums Geld gibt.
 - Als **Team-Verantwortlicher** möchte ich pro Schicht zwischen gleichmäßiger Aufteilung und Aufteilung nach Stunden wählen, damit wir flexibel bleiben, wenn jemand früher geht.
 - Als **Kellner** möchte ich sehen, wie viel meines Anteils Umsatzbeteiligung und wie viel Trinkgeld ist, damit ich das für die Steuererklärung weiß.
@@ -49,6 +59,8 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 - **Eingabemasken, Von-Bis-Zeiten, Schichten über Mitternacht, Speichern:** gehört zu PROJ-6 (Schicht abrechnen). PROJ-2 bekommt fertige Stunden übergeben.
 - **Speisekarte mit Verkaufspreisen und Beteiligung pro Artikel** (in % oder €) sowie Anzeige des Einkaufspreises: gehört zu PROJ-4 (Fest anlegen). In der Schichtabrechnung wird die Speisekarte nicht verwendet.
 - **Stückzahlen verkaufter Artikel:** werden nicht erfasst.
+- **Gutscheinarten mit Stückwert anlegen und pflegen:** gehört zu PROJ-4 (Fest anlegen). PROJ-2 bekommt Anzahl und Stückwert übergeben.
+- **Schlüsselguthaben pro Person zuordnen:** Die Schlüssel werden nur für die Kosten beim Wirt zusammengezählt; der Gewinn gehört dem ganzen Team.
 - **Unterschiedliche Beteiligungssätze für Getränke und Speisen:** Pro Fest gibt es nur einen Satz.
 - **Stand der Spendenkasse über mehrere Schichten:** Die Summe wird in PROJ-7 angezeigt. PROJ-2 liefert nur den Rest pro Schicht.
 - **Jahressummen:** gehört zu PROJ-9.
@@ -64,6 +76,14 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 - [ ] Angenommen Bargeld 2.160,00 € und Gutscheine 100,00 € (sonst wie oben), wenn die Schicht berechnet wird, dann beträgt der Gewinn ebenfalls 440,00 €
 - [ ] Angenommen Bargeld 440,00 € (nach der Zahlung an den Wirt), Gutscheine 0,00 €, an den Wirt gezahlt 1.820,00 € und 9 %, wenn die Schicht berechnet wird, dann beträgt der Gewinn 440,00 €, die Beteiligung 180,00 € und das Trinkgeld 260,00 €
 - [ ] Angenommen die Beteiligung lässt sich nicht glatt auf den Cent berechnen, wenn die Schicht berechnet wird, dann wird die Beteiligung kaufmännisch auf den Cent gerundet und Beteiligung + Trinkgeld = Gewinn gilt exakt
+
+### EC-Belege, Gutscheine, eigener Schlüssel (Beispiel aus `docs/abrechnung-beispiele.xlsx`)
+- [ ] Angenommen Bargeld 1.000,00 €, EC-Belege 500,00 € und die Gutscheinposten 10 × 14,38 €, 10 × 15,76 €, 15,00 €, 209,00 € und 3.000,00 €, wenn die Einnahmen berechnet werden, dann betragen sie 5.025,40 €
+- [ ] Angenommen 10 Gutscheine à 14,38 €, wenn der Posten berechnet wird, dann beträgt er genau 143,80 € (ohne Rundungsfehler)
+- [ ] Angenommen „eigener Schlüssel“ mit vier Schlüsseln, jeweils Startguthaben 2.000,00 € und Restguthaben 1.500,00 €, und Einnahmen von 5.025,40 €, wenn die Schicht berechnet wird, dann betragen die Kosten beim Wirt 2.000,00 € und der Gewinn 3.025,40 €
+- [ ] Angenommen „eigener Schlüssel“ und ein Restguthaben, das größer ist als das Startguthaben, wenn die Schicht berechnet wird, dann wird ein Fehler „Restguthaben größer als Startguthaben“ mit Hinweis auf den Schlüssel zurückgegeben
+- [ ] Angenommen „eigener Schlüssel“ ohne einen einzigen Schlüssel, wenn die Schicht berechnet wird, dann wird ein Fehler „Mindestens ein Schlüssel nötig“ zurückgegeben
+- [ ] Angenommen ein Gutscheinposten mit negativer Anzahl oder negativem Wert, wenn die Schicht berechnet wird, dann wird ein Fehler mit Hinweis auf den Posten zurückgegeben
 
 ### Aufteilung gleichmäßig
 - [ ] Angenommen ein Gewinn von 440,00 €, drei Personen mit 8, 8 und 6 Stunden und die Aufteilung „gleichmäßig“, wenn die Schicht berechnet wird, dann erhält jede Person 146,66 € und 0,02 € gehen in die Spendenkasse
@@ -113,6 +133,9 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 - **Große Beträge,** zum Beispiel 20.000 € Bargeld: Es gibt keine Rundungsfehler, weil intern in Cent gerechnet wird.
 - **Gutscheine höher als das Bargeld:** Das ist zulässig, die Gutscheine werden normal mitgezählt.
 - **Doppelte Person in der Liste:** Das Modul rechnet mit dem, was es bekommt. Doppelte Personen verhindert PROJ-6.
+- **Schlüssel während der Schicht nachgeladen:** Das Startguthaben ist die Summe aller Einzahlungen der Schicht. Nachladungen müssen also dazugezählt werden, sonst wird das Restguthaben größer als das Startguthaben (Fehler).
+- **Gutscheine zum Einkaufspreis plus Bediengeld:** Ein Biergutschein deckt den Einkaufspreis (z. B. 14,38 €), der Gast zahlt das Bediengeld (z. B. 1,42 €) bar dazu, zusammen der Verkaufspreis (15,80 €). Das Bediengeld steckt im Bargeld. Die Rückrechnung der Beteiligung bleibt dadurch exakt (14,38 € × 9 % ÷ 91 % ≈ 1,42 €), keine Sonderregel nötig.
+- **Gutscheinposten mit Anzahl 0:** zählt als 0,00 €, kein Fehler.
 
 ## Technical Requirements (optional)
 - Geldbeträge intern immer in Cent als Ganzzahl (aus dem PRD).
@@ -122,7 +145,8 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 
 ## Open Questions
 - [ ] Werden Gutscheine manchmal direkt beim Wirt als Zahlung abgegeben? Wenn ja, müssen sie bei „Bargeld nach der Zahlung an den Wirt“ eventuell anders behandelt werden.
-- [ ] Soll das Rechenmodul das Wechselgeld selbst abziehen (Eingabe Bargeld gesamt + Wechselgeld), oder wird immer schon der Betrag nach Abzug eingegeben? Ist für die Rechnung gleichwertig; Entscheidung in PROJ-6.
+- [ ] Soll das Rechenmodul das Wechselgeld selbst abziehen (Eingabe Bargeld gesamt + Wechselgeld), oder wird immer schon der Betrag nach Abzug eingegeben? Ist für die Rechnung gleichwertig; Entscheidung in PROJ-6. (In `docs/abrechnung-beispiele.xlsx` wird der Betrag nach Abzug eingetragen.)
+- [x] Gutscheine, die der Wirt nur zum Einkaufspreis anrechnet: Bringen sie dem Kellner Beteiligung? → Ja. Der Gast zahlt das Bediengeld (z. B. 1,42 €) bar dazu; die Rückrechnung bleibt exakt (geklärt 2026-12-14).
 
 ## Decision Log
 
@@ -142,6 +166,12 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 | Ein Minus wird wie ein Gewinn aufgeteilt, mit Warnung | Kommt vor (fehlendes Wechselgeld, verzählt) und wird im Team geteilt; die Warnung soll Zählfehler aufdecken | 2026-12-14 |
 | Beteiligung und Trinkgeld pro Person im Verhältnis des Teams | Für die getrennte Anzeige in der Jahresübersicht nötig (Trinkgeld ist meist steuerfrei, Beteiligung ist Lohn) | 2026-12-14 |
 | Stundenlohn ist nur Anzeige | Er ändert kein Geld, nur die Information für den Kellner | 2026-12-14 |
+| EC-Belege zählen wie Bargeld | Kartenzahlungen der Gäste sind Einnahmen der Schicht (aus `docs/abrechnung-beispiele.xlsx`) | 2026-12-14 |
+| Gutscheine als Posten: Anzahl × Stückwert oder freier Betrag; Arten mit Stückwert pro Fest (PROJ-4) | Es gibt mehrere Arten (Bier, Hendl, Wertgutschein, Sonstiges, allgemeine Gutscheine); Anzahl eingeben ist schneller als selbst multiplizieren | 2026-12-14 |
+| Beim eigenen Schlüssel rechnet die App die Kosten beim Wirt aus Start- und Restguthaben | Beim Bonieren wird der Einkaufspreis vom Schlüssel abgebucht; das Restguthaben gehört dem Team. So muss niemand die Zahlung an den Wirt selbst ausrechnen | 2026-12-14 |
+| Beim vom Wirt ausgelegten Schlüssel, bei Marken und Kasse wird die Zahlung an den Wirt direkt eingegeben | Das Guthaben gehört dann dem Wirt und zählt weder als Start noch als Rest | 2026-12-14 |
+| Keine Sonderregel für Gutscheine zum Einkaufspreis | Der Gast zahlt das Bediengeld bar dazu; Gutschein + Bediengeld = Verkaufspreis, die Rückrechnung der Beteiligung bleibt exakt | 2026-12-14 |
+| Anteile werden gerundet, anders als in der Excel-Tabelle | Die Tabelle zeigt ungerundete Beträge (z. B. 1.017,609375 €); ausgezahlt werden kann nur auf den Cent | 2026-12-14 |
 
 ### Technical Decisions
 | Decision | Rationale | Date |
@@ -176,12 +206,15 @@ PROJ-11 Offline-Eingabe
 ```
 Rechenmodul „Abrechnung“ (Ordner src/lib/abrechnung/)
 +-- Eingaben prüfen
-|   +-- Beträge nicht negativ
+|   +-- Beträge, Anzahlen und Stückwerte nicht negativ
+|   +-- Restguthaben nicht größer als Startguthaben
 |   +-- Beteiligungssatz zwischen 0 % und 100 %
 |   +-- Stunden: halbe Stunden, 0 bis 24
 |   +-- mindestens eine Person mit Stunden
 +-- Schicht berechnen
-|   +-- Gewinn (Bargeld vor oder nach der Zahlung an den Wirt)
+|   +-- Einnahmen (Bargeld, EC-Belege, Gutscheinposten)
+|   +-- Kosten beim Wirt (aus Schlüsseln oder direkt eingegeben)
+|   +-- Gewinn
 |   +-- Verkaufswert und Beteiligung (Rückrechnung)
 |   +-- Trinkgeld
 +-- Gewinn aufteilen
@@ -196,15 +229,17 @@ Rechenmodul „Abrechnung“ (Ordner src/lib/abrechnung/)
 ### Datenmodell (was rein- und rausgeht)
 **Eingabe pro Schicht:**
 - Bargeld in Cent
-- Angabe, ob das Bargeld vor oder nach der Zahlung an den Wirt gezählt wurde
-- Gutscheine in Cent
-- An den Wirt gezahlt in Cent
+- EC-Belege in Cent
+- Gutscheinposten: jeweils Bezeichnung und entweder Anzahl + Stückwert in Cent oder ein Betrag in Cent
+- Art der Kosten beim Wirt: eigener Schlüssel oder direkte Zahlung
+  - bei eigenem Schlüssel: Liste der Schlüssel mit Start- und Restguthaben in Cent
+  - bei direkter Zahlung: an den Wirt gezahlt in Cent und die Angabe, ob das Bargeld vor oder nach der Zahlung gezählt wurde
 - Beteiligungssatz in Hundertstel-Prozent (9 % = 900, 8,5 % = 850)
 - Aufteilungsart: gleichmäßig oder nach Stunden
 - Personen: jeweils eine Kennung (vom aufrufenden Feature) und die Stunden als Anzahl halber Stunden (7,5 h = 15)
 
 **Ergebnis:**
-- Gewinn, Verkaufswert, Beteiligung, Trinkgeld und an den Wirt gezahlt, alles in Cent
+- Einnahmen (davon Bargeld, EC-Belege, Gutscheine), Gewinn, Verkaufswert, Beteiligung, Trinkgeld und an den Wirt gezahlt, alles in Cent
 - Pro Person (nur Personen mit Stunden): Kennung, Stunden, Anteil, davon Beteiligung, davon Trinkgeld, Stundenlohn (bei 0 Stunden leer)
 - Spendenkasse dieser Schicht in Cent (kann bei einem Minus negativ sein)
 - Liste der Warnungen (Minus, negatives Trinkgeld)

@@ -16,9 +16,9 @@
 | ID | Feature | Description | Priority | Dependencies | Status | Spec | Created |
 |----|---------|-------------|----------|--------------|--------|------|---------|
 | PROJ-1 | Supabase-Grundsetup | Projekt in der EU-Region, Umgebungsvariablen, Datenbankschema in Grundzügen, Auth-Konfiguration | P0 | None | Roadmap | – | 2026-12-14 |
-| PROJ-2 | Abrechnungslogik | Rechenmodul (reines TS): Gewinn aus Bargeld, Gutscheinen und Zahlung an den Wirt, Aufteilung gleichmäßig/nach Stunden, Spendenkasse, Beteiligung vs. Trinkgeld, Stundenlohn; Unit-Tests | P0 | None | Architected | [PROJ-2](PROJ-2-abrechnungslogik.md) | 2026-12-14 |
+| PROJ-2 | Abrechnungslogik | Rechenmodul (reines TS): Gewinn aus Bargeld, EC-Belegen, Gutscheinen und Zahlung an den Wirt bzw. Schlüsselguthaben, Aufteilung gleichmäßig/nach Stunden, Spendenkasse, Beteiligung vs. Trinkgeld, Stundenlohn; Unit-Tests | P0 | None | Architected | [PROJ-2](PROJ-2-abrechnungslogik.md) | 2026-12-14 |
 | PROJ-3 | Konto & Anmeldung | Registrierung und Login per Magic Link, Abmelden | P0 | PROJ-1 | Roadmap | – | 2026-12-14 |
-| PROJ-4 | Fest anlegen | Fest mit Einstellungen (Beteiligung %, Abrechnungsart, Steuervariante, Standard-Aufteilung) und Speisekarte (Verkaufspreise, Beteiligung in % oder €, Einkaufspreis) | P0 | PROJ-1, PROJ-3 | Roadmap | – | 2026-12-14 |
+| PROJ-4 | Fest anlegen | Fest mit Einstellungen (Beteiligung %, Abrechnungsart, Steuervariante, Standard-Aufteilung) und Speisekarte (Verkaufspreise, Beteiligung in % oder €, Einkaufspreis), Gutscheinarten mit Stückwert | P0 | PROJ-1, PROJ-3 | Roadmap | – | 2026-12-14 |
 | PROJ-5 | Team verwalten | Team pro Fest als Personen-Pool; Mitglieder auch nur mit Namen, ohne Konto | P0 | PROJ-4 | Roadmap | – | 2026-12-14 |
 | PROJ-6 | Schicht abrechnen | Schicht erfassen, Teilnehmer auswählen, Zahlen eingeben, Ergebnis sehen, speichern | P0 | PROJ-2, PROJ-5 | Roadmap | – | 2026-12-14 |
 | PROJ-7 | Abrechnungsverlauf | Gespeicherte Schichten ansehen, korrigieren, löschen; Stand der Spendenkasse pro Fest | P0 | PROJ-6 | Roadmap | – | 2026-12-14 |
