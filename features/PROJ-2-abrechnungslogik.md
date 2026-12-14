@@ -1,6 +1,6 @@
 # PROJ-2: Abrechnungslogik (Rechenmodul)
 
-## Status: Planned
+## Status: Architected
 **Created:** 2026-12-14
 **Last Updated:** 2026-12-14
 
@@ -146,13 +146,88 @@ Das Rechenmodul nimmt die Zahlen einer Schicht entgegen und berechnet daraus Gew
 ### Technical Decisions
 | Decision | Rationale | Date |
 |----------|-----------|------|
-| _To be added by /architecture_ | | |
+| Reines TypeScript-Modul in `src/lib/abrechnung/`, ohne Oberfläche, Datenbank oder Server | Offline nutzbar (PROJ-11), leicht testbar, von PROJ-6, PROJ-7 und PROJ-9 wiederverwendbar | 2026-12-14 |
+| Nur ganze Zahlen: Cent, Hundertstel-Prozent (9 % = 900), halbe Stunden (7,5 h = 15) | Keine Rundungsfehler durch Kommazahlen; die Summe geht immer auf den Cent auf | 2026-12-14 |
+| Spendenkasse = Gewinn − Summe der Anteile (immer als Differenz berechnet) | Garantiert Anteile + Spendenkasse = Gewinn, auch bei einem Minus | 2026-12-14 |
+| Beteiligung und Stundenlohn kaufmännisch gerundet, Anteile Richtung 0 | So wurde es in der Spec festgelegt; die Rundungsstellen sind genau definiert und getestet | 2026-12-14 |
+| Fehler (stoppen die Rechnung) und Warnungen (kommen mit dem Ergebnis) getrennt | Ungültige Eingaben dürfen kein Ergebnis liefern; ein Minus ist möglich, soll aber auffallen | 2026-12-14 |
+| Fehler benennen Feld bzw. Person | PROJ-6 kann den Fehler direkt am richtigen Eingabefeld anzeigen | 2026-12-14 |
+| Versionsnummer der Rechenregeln im Ergebnis | Spätere Regeländerungen bleiben nachvollziehbar; gespeicherte Abrechnungen ändern sich nicht nachträglich | 2026-12-14 |
+| Umrechnung von Text in Cent und €-Anzeige nicht im Rechenmodul | Gehört zur Eingabe bzw. Anzeige (PROJ-6); das Modul bleibt schlank | 2026-12-14 |
+| Keine neuen Pakete | TypeScript und das vorhandene Vitest reichen | 2026-12-14 |
+| Zusätzlicher Test mit vielen zufälligen Schichten, der die Summenregel prüft | Fängt Rundungsfehler ab, die einzelne Beispiele übersehen | 2026-12-14 |
 
 ---
 <!-- Sections below are added by subsequent skills -->
 
 ## Tech Design (Solution Architect)
-_To be added by /architecture_
+
+### Einordnung
+PROJ-2 hat **keine Oberfläche und keine Datenbank**. Es ist ein Baustein, den andere Features aufrufen: Er bekommt die Zahlen einer Schicht und liefert das fertige Ergebnis zurück. Dadurch funktioniert er im Browser (auch offline, PROJ-11) und auf dem Server gleich.
+
+```
+Andere Features                     Rechenmodul (PROJ-2)
+PROJ-6 Schicht abrechnen  ──Zahlen──>  Prüfen → Rechnen → Ergebnis
+PROJ-7 Verlauf/Korrektur  <─Ergebnis─  (kein Speichern, kein Netz)
+PROJ-11 Offline-Eingabe
+```
+
+### Aufbau des Moduls
+```
+Rechenmodul „Abrechnung“ (Ordner src/lib/abrechnung/)
++-- Eingaben prüfen
+|   +-- Beträge nicht negativ
+|   +-- Beteiligungssatz zwischen 0 % und 100 %
+|   +-- Stunden: halbe Stunden, 0 bis 24
+|   +-- mindestens eine Person mit Stunden
++-- Schicht berechnen
+|   +-- Gewinn (Bargeld vor oder nach der Zahlung an den Wirt)
+|   +-- Verkaufswert und Beteiligung (Rückrechnung)
+|   +-- Trinkgeld
++-- Gewinn aufteilen
+|   +-- gleichmäßig oder nach Stunden
+|   +-- Rundung Richtung 0, Rest in die Spendenkasse
+|   +-- Beteiligung und Trinkgeld pro Person
+|   +-- Stundenlohn pro Person
++-- Warnungen sammeln (Minus, negatives Trinkgeld)
++-- Tests (alle Rechenbeispiele der Spec)
+```
+
+### Datenmodell (was rein- und rausgeht)
+**Eingabe pro Schicht:**
+- Bargeld in Cent
+- Angabe, ob das Bargeld vor oder nach der Zahlung an den Wirt gezählt wurde
+- Gutscheine in Cent
+- An den Wirt gezahlt in Cent
+- Beteiligungssatz in Hundertstel-Prozent (9 % = 900, 8,5 % = 850)
+- Aufteilungsart: gleichmäßig oder nach Stunden
+- Personen: jeweils eine Kennung (vom aufrufenden Feature) und die Stunden als Anzahl halber Stunden (7,5 h = 15)
+
+**Ergebnis:**
+- Gewinn, Verkaufswert, Beteiligung, Trinkgeld und an den Wirt gezahlt, alles in Cent
+- Pro Person (nur Personen mit Stunden): Kennung, Stunden, Anteil, davon Beteiligung, davon Trinkgeld, Stundenlohn (bei 0 Stunden leer)
+- Spendenkasse dieser Schicht in Cent (kann bei einem Minus negativ sein)
+- Liste der Warnungen (Minus, negatives Trinkgeld)
+- Versionsnummer der Rechenregeln
+
+**Bei ungültigen Eingaben** gibt es kein Ergebnis, sondern eine Liste von Fehlern. Jeder Fehler benennt das betroffene Feld bzw. die betroffene Person, damit PROJ-6 ihn am richtigen Eingabefeld anzeigen kann.
+
+**Gespeichert wird nichts.** Das Speichern übernimmt PROJ-6.
+
+### Technische Entscheidungen (Begründung)
+- **Nur ganze Zahlen:** Beträge in Cent, Prozent in Hundertstel-Prozent, Stunden in halben Stunden. Kommazahlen erzeugen im Computer winzige Rundungsfehler, zum Beispiel 0,1 + 0,2 = 0,30000000000000004. Mit ganzen Zahlen stimmt jede Rechnung auf den Cent.
+- **Rundung an genau festgelegten Stellen:** Anteile in Richtung 0, Beteiligung und Stundenlohn kaufmännisch. Die Spendenkasse wird immer als Differenz berechnet, deshalb geht die Summe garantiert auf.
+- **Kein Speichern, kein Netz, keine Uhrzeit:** Gleiche Eingaben liefern immer das gleiche Ergebnis. Das macht das Modul leicht testbar und offline nutzbar.
+- **Fehler und Warnungen getrennt:** Fehler stoppen die Rechnung (zum Beispiel negative Beträge). Warnungen erscheinen zusammen mit dem Ergebnis, denn ein Minus ist möglich, soll aber auffallen.
+- **Versionsnummer der Rechenregeln im Ergebnis:** Wenn sich die Regeln später ändern, ist bei jeder gespeicherten Schicht erkennbar, mit welchen Regeln sie gerechnet wurde. Empfehlung für PROJ-6: das Ergebnis beim Speichern mit ablegen, damit sich alte Abrechnungen nicht nachträglich verändern.
+- **Umrechnung von Eingabetext in Cent** (zum Beispiel „1.234,56“) und die Anzeige als „1.234,56 €“ gehören zu PROJ-6, nicht ins Rechenmodul.
+- **Tests direkt neben dem Modul** (Projektkonvention), mit Vitest. Jedes Akzeptanzkriterium wird zu einem Test. Zusätzlich gibt es einen Test, der viele zufällige Schichten durchrechnet und jedes Mal prüft: Anteile + Spendenkasse = Gewinn.
+
+### Abhängigkeiten (Pakete)
+- **Keine neuen Pakete.** Das Modul nutzt nur TypeScript. Vitest für die Tests ist bereits installiert.
+
+### Backend
+- Nicht nötig. PROJ-2 läuft komplett ohne Server und Datenbank.
 
 ## QA Test Results
 _To be added by /qa_
